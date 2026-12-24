@@ -1,0 +1,76 @@
+name: Bootstrap Flutter project
+
+# One-time scaffold. Generates the Flutter project with `flutter create` and
+# commits it back to the branch. It does nothing once pubspec.yaml exists.
+on:
+  push:
+    branches: [milestone-1-scaffold]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for an existing project
+        id: check
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Flutter (stable)
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Create the project
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          flutter --version
+          flutter create --org com.lakshya --project-name uilibrary --platforms android,ios .
+
+      - name: Set the display name to "UI Library"
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          manifest = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          text, n = re.subn(r'android:label="[^"]*"', 'android:label="UI Library"', text, count=1)
+          assert n == 1, "android:label not found"
+          manifest.write_text(text)
+
+          plist = pathlib.Path("ios/Runner/Info.plist")
+          text = plist.read_text()
+          for key in ("CFBundleDisplayName", "CFBundleName"):
+              text, n = re.subn(
+                  r'(<key>' + key + r'</key>\s*<string>)[^<]*(</string>)',
+                  r'\g<1>UI Library\g<2>', text, count=1)
+              assert n == 1, key + " not found"
+          plist.write_text(text)
+          PY
+
+      - name: Verify application IDs
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          grep -rn "com.lakshya.uilibrary" android/app/build.gradle* | tee /dev/stderr | grep -q applicationId
+          grep -n "PRODUCT_BUNDLE_IDENTIFIER" ios/Runner.xcodeproj/project.pbxproj | sort -u
+          grep -q "PRODUCT_BUNDLE_IDENTIFIER = com.lakshya.uilibrary;" ios/Runner.xcodeproj/project.pbxproj
+          grep -n "UI Library" android/app/src/main/AndroidManifest.xml ios/Runner/Info.plist
+
+      - name: Commit the scaffold
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Scaffold Flutter project with flutter create"
+          git push
