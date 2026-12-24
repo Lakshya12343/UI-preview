@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uilibrary/app.dart';
+import 'package:uilibrary/card_stack/card_stack.dart';
 import 'package:uilibrary/theme/tokens.dart';
 
 void main() {
@@ -15,7 +16,7 @@ void main() {
     await tester.tap(find.text('3D card stack swipe'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('milestone 2'), findsOneWidget);
+    expect(find.byType(CardStack), findsOneWidget);
   });
 
   testWidgets('theme uses the design tokens', (WidgetTester tester) async {
