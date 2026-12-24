@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a Flutter project
+        id: check
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No pubspec.yaml yet, skipping."
+          fi
+
+      - name: Install Flutter (stable)
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter version
+        if: steps.check.outputs.exists == 'true'
+        run: flutter --version
+
+      - name: Get dependencies
+        if: steps.check.outputs.exists == 'true'
+        run: flutter pub get
+
+      - name: Analyze
+        if: steps.check.outputs.exists == 'true'
+        run: flutter analyze
+
+      - name: Test
+        if: steps.check.outputs.exists == 'true'
+        run: flutter test
+
+  build-android:
+    needs: analyze-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a Flutter project
+        id: check
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Flutter (stable)
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Build debug APK
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          flutter pub get
+          flutter build apk --debug
+
+  build-ios:
+    needs: analyze-test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for a Flutter project
+        id: check
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Flutter (stable)
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Build iOS (no code signing)
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          flutter pub get
+          flutter build ios --no-codesign
