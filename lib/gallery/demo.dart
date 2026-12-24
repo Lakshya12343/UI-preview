@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:uilibrary/card_stack/card_stack_placeholder.dart';
+import 'package:uilibrary/card_stack/card_stack_demo.dart';
 
 /// One entry in the gallery.
 class Demo {
@@ -18,6 +18,6 @@ final List<Demo> demos = <Demo>[
   Demo(
     title: '3D card stack swipe',
     description: 'Swipe or tap Next to move through a stack of cards.',
-    builder: (BuildContext context) => const CardStackPlaceholder(),
+    builder: (BuildContext context) => const CardStackDemo(),
   ),
 ];
