@@ -11,7 +11,7 @@ class StackCardData {
     required this.onColor,
   });
 
-  /// Builds a card and picks whichever of white or ink text reads better on
+  /// Builds a card and picks whichever of cream or ink text reads better on
   /// [color].
   factory StackCardData.readable({
     required String headline,
@@ -48,11 +48,12 @@ double contrastRatio(Color a, Color b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/// Returns white or ink, whichever has the higher contrast on [background].
+/// Returns cream paper or warm ink, whichever has the higher contrast on
+/// [background].
 Color readableOn(Color background) {
-  final double onWhite = contrastRatio(background, AppColors.onAccent);
+  final double onPaper = contrastRatio(background, AppColors.paper);
   final double onInk = contrastRatio(background, AppColors.ink);
-  return onWhite >= onInk ? AppColors.onAccent : AppColors.ink;
+  return onPaper >= onInk ? AppColors.paper : AppColors.ink;
 }
 
 /// The face of a single card: a rounded color block with an optional headline.
@@ -72,6 +73,7 @@ class StackCardFace extends StatelessWidget {
       decoration: BoxDecoration(
         color: data.color,
         borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.darkHairline),
       ),
       child: showHeadline
           ? Padding(
@@ -80,10 +82,9 @@ class StackCardFace extends StatelessWidget {
                 alignment: Alignment.bottomLeft,
                 child: Text(
                   data.headline,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: data.onColor,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(color: data.onColor),
                 ),
               ),
             )

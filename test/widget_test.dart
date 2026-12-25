@@ -23,8 +23,10 @@ void main() {
     await tester.pumpWidget(const UiLibraryApp());
 
     final ThemeData theme = Theme.of(tester.element(find.text('UI Library')));
-    expect(theme.colorScheme.surface, AppColors.surface);
-    expect(theme.colorScheme.primary, AppColors.accent);
-    expect(theme.colorScheme.onSurface, AppColors.ink);
+    // Dark is the primary design.
+    expect(theme.brightness, Brightness.dark);
+    expect(theme.colorScheme.surface, AppColors.darkCanvas);
+    expect(theme.colorScheme.onSurface, AppColors.darkInk);
+    expect(theme.colorScheme.secondary, AppColors.clay);
   });
 }
