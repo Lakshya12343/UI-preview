@@ -9,7 +9,9 @@ class UiLibraryApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UI Library',
-      theme: buildAppTheme(),
+      theme: buildAppTheme(Brightness.light),
+      darkTheme: buildAppTheme(Brightness.dark),
+      themeMode: ThemeMode.dark,
       home: const GalleryHome(),
     );
   }

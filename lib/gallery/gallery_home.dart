@@ -19,8 +19,12 @@ class GalleryHome extends StatelessWidget {
           return Card(
             elevation: 0,
             clipBehavior: Clip.antiAlias,
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.card),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
