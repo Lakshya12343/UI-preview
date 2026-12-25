@@ -44,13 +44,28 @@ double _tiltAroundX(WidgetTester tester) {
       .entry(1, 1);
 }
 
-/// Puts a finger down on the top card and moves past the touch slop so the
-/// pan has started. The slop move itself is not applied to the card.
-Future<TestGesture> _grabTopCard(WidgetTester tester) async {
-  final TestGesture gesture = await tester.startGesture(
-    tester.getCenter(_top),
+/// Puts a finger down on the top card and drags it to exactly [target] away
+/// from its resting place, then returns the gesture still held down.
+///
+/// The first moves get past the touch slop so the pan starts. The last move
+/// corrects for however much of the slop the card picked up, so [target] is
+/// exact. Moves are a second apart, so the release velocity is zero and only
+/// the distance decides between commit and restore.
+Future<TestGesture> _dragTopCard(WidgetTester tester, Offset target) async {
+  final Offset start = tester.getCenter(_top);
+  final TestGesture gesture = await tester.startGesture(start);
+  await gesture.moveBy(
+    const Offset(30, 0),
+    timeStamp: const Duration(seconds: 1),
   );
-  await gesture.moveBy(const Offset(30, 0));
+  await gesture.moveBy(
+    const Offset(30, 0),
+    timeStamp: const Duration(seconds: 2),
+  );
+  await tester.pump();
+
+  final Offset applied = tester.getCenter(_top) - start;
+  await gesture.moveBy(target - applied, timeStamp: const Duration(seconds: 3));
   await tester.pump();
   return gesture;
 }
@@ -69,11 +84,9 @@ void main() {
     await _pumpStack(tester);
     final Offset start = tester.getCenter(_top);
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(const Offset(120, 0));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, const Offset(120, 0));
 
-    expect(tester.getCenter(_top).dx, greaterThan(start.dx + 60));
+    expect(tester.getCenter(_top).dx, closeTo(start.dx + 120, 0.01));
     expect(_tiltAroundY(tester), lessThan(0.9999));
 
     await gesture.up();
@@ -85,9 +98,7 @@ void main() {
   ) async {
     await _pumpStack(tester);
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(const Offset(0, 200));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, const Offset(0, 200));
 
     expect(_tiltAroundX(tester), lessThan(0.9999));
 
@@ -102,9 +113,7 @@ void main() {
     await _pumpStack(tester, onCommit: commits.add);
     final Offset start = tester.getCenter(_top);
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(const Offset(60, 0));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, const Offset(60, 0));
     await gesture.up();
     await tester.pumpAndSettle();
 
@@ -119,9 +128,7 @@ void main() {
     await _pumpStack(tester, onCommit: commits.add);
     final Offset start = tester.getCenter(_top);
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(const Offset(0, 250));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, const Offset(0, 250));
     await gesture.up();
     await tester.pumpAndSettle();
 
@@ -138,9 +145,7 @@ void main() {
     final double width = tester.getSize(_top).width;
     final double distance = width * CardStack.commitDistanceFraction + 40;
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(Offset(distance, 0));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, Offset(distance, 0));
     await gesture.up();
 
     // Partway through the release the card is still flying off.
@@ -164,9 +169,7 @@ void main() {
     final double width = tester.getSize(_top).width;
     final double distance = width * CardStack.commitDistanceFraction + 40;
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(Offset(-distance, 0));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, Offset(-distance, 0));
     await gesture.up();
     await tester.pumpAndSettle();
 
@@ -190,15 +193,15 @@ void main() {
   ) async {
     final List<SwipeDirection> commits = <SwipeDirection>[];
     await _pumpStack(tester, onCommit: commits.add);
+    final Offset start = tester.getCenter(_top);
     final double width = tester.getSize(_top).width;
     final double distance = width * CardStack.commitDistanceFraction - 20;
 
-    final TestGesture gesture = await _grabTopCard(tester);
-    await gesture.moveBy(Offset(distance, 0));
-    await tester.pump();
+    final TestGesture gesture = await _dragTopCard(tester, Offset(distance, 0));
     await gesture.up();
     await tester.pumpAndSettle();
 
     expect(commits, isEmpty);
+    expect(tester.getCenter(_top).dx, closeTo(start.dx, 0.01));
   });
 }
