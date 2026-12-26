@@ -65,14 +65,6 @@ void main() {
     );
   });
 
-  test('display text is serif and UI text is not', () {
-    final TextTheme text = buildAppTheme().textTheme;
-
-    expect(text.headlineMedium?.fontFamily, AppType.serif);
-    expect(text.titleLarge?.fontFamily, AppType.serif);
-    expect(text.bodyMedium?.fontFamily, isNot(AppType.serif));
-  });
-
   test('card radius is within the 12-16px range from the doc', () {
     expect(AppRadius.card, inInclusiveRange(12, 16));
   });

@@ -35,22 +35,11 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.dark]) {
   final ThemeData base = ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: canvas,
-  );
-  final TextTheme text = base.textTheme;
-
-  TextStyle? serif(TextStyle? style) => style?.copyWith(
-    fontFamily: AppType.serif,
-    fontFamilyFallback: AppType.serifFallback,
-    fontWeight: FontWeight.w600,
+    fontFamily: AppType.workSans,
+    textTheme: AppType.textTheme,
   );
 
   return base.copyWith(
-    textTheme: text.copyWith(
-      displaySmall: serif(text.displaySmall),
-      headlineMedium: serif(text.headlineMedium),
-      headlineSmall: serif(text.headlineSmall),
-      titleLarge: serif(text.titleLarge),
-    ),
     appBarTheme: AppBarTheme(
       backgroundColor: canvas,
       foregroundColor: ink,
