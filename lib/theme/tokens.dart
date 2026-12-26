@@ -56,11 +56,130 @@ abstract final class AppRadius {
   static const double card = 16;
 }
 
-/// Typography. The doc asks for a literary serif for display text. No font
-/// files are bundled yet, so this uses the system serif.
+/// Typography from the Fonts guide. No serif anywhere.
+///
+/// - Work Sans: all normal app text, weights 400, 500 and 600 only.
+/// - Comfortaa: greeting and hero text only, large (28-40px).
+/// - Iceland: the "UI Library" wordmark only, uppercase with letter spacing.
+/// - JetBrains Mono: code blocks.
+///
+/// Work Sans, Comfortaa and JetBrains Mono are variable fonts, so each style
+/// sets the `wght` axis as well as the font weight.
 abstract final class AppType {
-  static const String serif = 'Georgia';
-  static const List<String> serifFallback = <String>['serif'];
+  /// Family names exactly as declared in pubspec.yaml.
+  static const String workSans = 'WorkSans';
+  static const String comfortaa = 'Comfortaa';
+  static const String iceland = 'Iceland';
+  static const String mono = 'JetBrainsMono';
+
+  /// The wordmark text. Always uppercase.
+  static const String wordmarkText = 'UI LIBRARY';
+
+  static TextStyle _style({
+    required String family,
+    required FontWeight weight,
+    required double size,
+    required double lineHeight,
+    double letterSpacing = 0,
+    bool variable = true,
+  }) {
+    return TextStyle(
+      fontFamily: family,
+      fontWeight: weight,
+      fontVariations: variable
+          ? <FontVariation>[FontVariation.weight(weight.value.toDouble())]
+          : null,
+      fontSize: size,
+      height: lineHeight / size,
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  /// Hero greeting, e.g. "What do you want to build?". Comfortaa 500, 36/44.
+  static final TextStyle hero = _style(
+    family: comfortaa,
+    weight: FontWeight.w500,
+    size: 36,
+    lineHeight: 44,
+  );
+
+  /// The "UI LIBRARY" wordmark. Iceland 400, 22/28, +1.5 letter spacing.
+  static final TextStyle wordmark = _style(
+    family: iceland,
+    weight: FontWeight.w400,
+    size: 22,
+    lineHeight: 28,
+    letterSpacing: 1.5,
+    variable: false,
+  );
+
+  /// Screen title. Work Sans 600, 22/28.
+  static final TextStyle screenTitle = _style(
+    family: workSans,
+    weight: FontWeight.w600,
+    size: 22,
+    lineHeight: 28,
+  );
+
+  /// Card or section title. Work Sans 600, 18/24.
+  static final TextStyle sectionTitle = _style(
+    family: workSans,
+    weight: FontWeight.w600,
+    size: 18,
+    lineHeight: 24,
+  );
+
+  /// Body text and list rows. Work Sans 400, 15/22.
+  static final TextStyle body = _style(
+    family: workSans,
+    weight: FontWeight.w400,
+    size: 15,
+    lineHeight: 22,
+  );
+
+  /// Labels, chips, buttons and tabs. Work Sans 500, 14/20.
+  static final TextStyle label = _style(
+    family: workSans,
+    weight: FontWeight.w500,
+    size: 14,
+    lineHeight: 20,
+  );
+
+  /// Captions and tips. Work Sans 400, 12/16.
+  static final TextStyle caption = _style(
+    family: workSans,
+    weight: FontWeight.w400,
+    size: 12,
+    lineHeight: 16,
+  );
+
+  /// Code blocks. JetBrains Mono 400, 13/20.
+  static final TextStyle code = _style(
+    family: mono,
+    weight: FontWeight.w400,
+    size: 13,
+    lineHeight: 20,
+  );
+
+  /// Every Material text slot mapped to the nearest role, so no text falls
+  /// back to a platform font.
+  static final TextTheme textTheme = TextTheme(
+    displayLarge: hero,
+    displayMedium: hero,
+    displaySmall: hero,
+    headlineLarge: screenTitle,
+    headlineMedium: screenTitle,
+    headlineSmall: screenTitle,
+    titleLarge: screenTitle,
+    titleMedium: sectionTitle,
+    titleSmall: label,
+    bodyLarge: body,
+    bodyMedium: body,
+    bodySmall: caption,
+    labelLarge: label,
+    labelMedium: label,
+    labelSmall: caption,
+  );
 }
 
 /// Motion values chosen by the implementer, not measured from the reference.
